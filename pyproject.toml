@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "plant-ms-app"
 version = "1.0.0"
 description = "Local desktop web app & CLI pipeline for LC-MS/MS metabolomics (.raw and .mzML)"
-authors = [{ name = "Shih-Yi Winnie Hsiung" }]
+authors = [{ name = "Shih-Yi Winnie Hsiung", email = "hsiung@soka-u.jp" }]
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"

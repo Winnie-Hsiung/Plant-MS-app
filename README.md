@@ -153,6 +153,7 @@ Automated MS/MS spectral library matches represent **putative annotations (MSI L
 ## Author & Copyright
 
 - **Creator**: Shih-Yi Winnie Hsiung
+- **Contact**: hsiung@soka-u.jp
 - **Copyright**: Copyright &copy; 2026 Shih-Yi Winnie Hsiung. All rights reserved under the MIT License.
 
 ## License
