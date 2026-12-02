@@ -22,6 +22,7 @@ import html
 import logging
 import math
 import os
+import platform
 import re
 import shutil
 import struct
@@ -578,7 +579,14 @@ def discover_inputs(
             **meta,
         )
 
-    records = sorted(records_by_key.values(), key=lambda r: (r.family, r.species, r.sample_id))
+    # Deduplicate by sample_id (preferring an entry that already has an existing .mzML)
+    dedup_by_id: Dict[str, SampleRecord] = {}
+    for rec in records_by_key.values():
+        prev = dedup_by_id.get(rec.sample_id)
+        if prev is None or (prev.mzml_path is None and rec.mzml_path is not None):
+            dedup_by_id[rec.sample_id] = rec
+
+    records = sorted(dedup_by_id.values(), key=lambda r: (r.family, r.species, r.sample_id))
 
     if sample_filter:
         needle = sample_filter.lower().strip()
@@ -697,6 +705,11 @@ def convert_to_mzml(
                 "--rm",
                 "--platform",
                 "linux/amd64",
+            ]
+            # Avoid Mono amd64 JIT 32-bit offset SIGABRT crash under Apple Silicon emulation
+            if platform.machine().lower() in ("arm64", "aarch64"):
+                cmd.extend(["-e", "MONO_ENV_OPTIONS=--interpreter"])
+            cmd.extend([
                 "-v",
                 f"{raw_abs.parent}:/in:ro",
                 "-v",
@@ -706,7 +719,7 @@ def convert_to_mzml(
                 f"-i=/in/{raw_abs.name}",
                 "-o=/out",
                 "-f=2",
-            ]
+            ])
             if not peak_picking:
                 cmd.append("-p")
         elif backend == "docker_pwiz" and docker_ok:
