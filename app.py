@@ -30,6 +30,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+REPO_ROOT = Path(__file__).resolve().parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 from plant_ms import __version__
 from plant_ms.pipeline import (
     DEFAULT_CONFIG,
@@ -41,7 +45,6 @@ from plant_ms.pipeline import (
     resolve_path,
 )
 
-REPO_ROOT = Path(__file__).resolve().parent
 WEB_DIR = REPO_ROOT / "plant_ms" / "web"
 UPLOAD_TARGETS = {
     "raw": REPO_ROOT / "data" / "raw",
