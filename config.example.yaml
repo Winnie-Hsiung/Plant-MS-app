@@ -1,0 +1,81 @@
+# =============================================================================
+# Plant MS/MS Metabolomics App — Default Configuration
+# Supports:
+#   - Thermo Fisher Orbitrap / Q Exactive (.raw single files, ESI+/ESI- switching)
+#   - Waters Q-TOF (.raw/ directories, with automatic Leucine Enkephalin LockMass filtering)
+#   - Pre-converted centroided .mzML files
+# =============================================================================
+
+paths:
+  # Directories to scan for sample .raw files/folders or .mzML files
+  raw_dirs:
+    - data/raw
+  scan_recursive: true
+
+  # Optional solvent blank .raw files/folders or .mzML files
+  blanks_dir: data/blanks
+
+  # Auto-generated converted .mzML files
+  mzml_dir: data/mzml
+
+  # Directory containing .mgf (GNPS2) and/or .msp (MassBank/MoNA) reference libraries,
+  # OR path to a single library file.
+  reference_library: libraries
+
+  # Output directory for CSVs, mirror plots, and unknowns.mgf
+  results_dir: results
+
+conversion:
+  # "auto" | "thermorawfileparser" | "msconvert" | "docker_thermo" | "docker_pwiz"
+  backend: auto
+  reuse_existing_mzml: true
+  peak_picking: true
+  msconvert_bin: ""
+  thermorawfileparser_bin: ""
+  docker_thermo_image: quay.io/biocontainers/thermorawfileparser:1.4.5--h05cac1d_1
+  docker_pwiz_image: chambm/pwiz-skyline-i-agree-to-the-vendor-licenses:latest
+
+acquisition:
+  # "dda" supports Thermo dd-MS2 and Waters FastDDA.
+  # Waters MS^E / HDMS^E requires chromatographic deconvolution before MS2 matching.
+  mode: dda
+  # "both" | "positive" | "negative"
+  polarity: both
+
+waters_lockmass:
+  enabled: true
+  positive_mz: 556.2771   # [M+H]+ Leucine Enkephalin
+  negative_mz: 554.2615   # [M-H]- Leucine Enkephalin
+  mz_tolerance_da: 0.02
+  strip_lockmass_function: true
+
+blank_subtraction:
+  enabled: true
+  mz_tolerance_da: 0.015
+  rt_tolerance_sec: 30.0
+  sample_to_blank_fold_change: 5.0
+
+preprocessing:
+  min_rt_sec: 0.0
+  max_rt_sec: null
+  min_fragment_mz: 50.0
+  max_fragment_mz: 1500.0
+  min_relative_intensity: 0.01
+  min_peaks: 3
+  min_precursor_intensity: 0.0
+  remove_precursor_peak: false
+  remove_precursor_tolerance_da: 0.05
+  deduplicate_features: true
+  dedup_mz_tolerance_da: 0.01
+  dedup_rt_tolerance_sec: 20.0
+
+matching:
+  # "modified_cosine" or "cosine_greedy"
+  metric: modified_cosine
+  fragment_mz_tolerance_da: 0.02
+  precursor_mz_tolerance_ppm: 15.0
+  min_cosine_score: 0.70
+  min_matched_peaks: 4
+  require_same_polarity: true
+  top_n_hits: 3
+  max_mirror_plots: 50

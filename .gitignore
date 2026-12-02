@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# User MS data, spectral libraries, and outputs (never commit raw lab data!)
+*.raw
+*.raw/
+*.RAW
+*.RAW/
+*.mzML
+*.mzml
+*.mzXML
+*.mzxml
+*.mgf
+*.MGF
+*.msp
+*.MSP
+
+# Local working directories (keep only .gitkeep placeholders)
+data/raw/*
+!data/raw/.gitkeep
+data/blanks/*
+!data/blanks/.gitkeep
+data/mzml/*
+!data/mzml/.gitkeep
+libraries/*
+!libraries/.gitkeep
+results/*
+!results/.gitkeep
+config.yaml

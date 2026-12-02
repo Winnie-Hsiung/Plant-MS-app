@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plant-ms-app"
+version = "1.0.0"
+description = "Local desktop web app & CLI pipeline for LC-MS/MS metabolomics (.raw and .mzML)"
+authors = [{ name = "Shih-Yi Winnie Hsiung" }]
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+full = [
+    "pyyaml>=6.0",
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "matchms>=0.24",
+]
+
+[project.scripts]
+plant-ms-app = "app:main"
+plant-ms-cli = "plant_ms.pipeline:main"
+
+[tool.setuptools.packages.find]
+include = ["plant_ms*"]
+
+[tool.setuptools.package-data]
+"plant_ms.web" = ["*.html"]

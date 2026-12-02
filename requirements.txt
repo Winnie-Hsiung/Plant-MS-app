@@ -1,0 +1,6 @@
+# Optional scientific packages for accelerated matchms scoring & PNG mirror plots.
+# Note: The app also runs out-of-the-box with Python 3.9+ standard library only!
+pyyaml>=6.0
+numpy>=1.24
+matplotlib>=3.7
+matchms>=0.24

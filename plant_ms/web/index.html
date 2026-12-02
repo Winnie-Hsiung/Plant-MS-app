@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Plant MS/MS Metabolomics — Local Desktop App</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --border: #dfe5ef;
+    --text: #182230;
+    --muted: #5c6b80;
+    --accent: #1d6f5c;
+    --accent-hover: #155848;
+    --blue: #1f6feb;
+    --red: #cf222e;
+    --amber: #9a6700;
+    --amber-bg: #fff8c5;
+    --green-bg: #dafbe1;
+    --green-fg: #116329;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: #102a27;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.01em; }
+  header .sub { font-size: 0.85rem; color: #b7d7d0; margin-top: 2px; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .pill {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.12);
+    color: #e6f4f1;
+  }
+  .pill.ok { background: #1e463a; color: #8ff0c8; border: 1px solid #2e6b58; }
+  .pill.warn { background: #4a3b14; color: #ffe08a; border: 1px solid #755e22; }
+  .container {
+    max-width: 1360px;
+    margin: 20px auto;
+    padding: 0 20px 48px;
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 980px) {
+    .container { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(16, 42, 39, 0.04);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  .input-row { display: flex; gap: 6px; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus { outline: 2px solid rgba(29,111,92,0.25); border-color: var(--accent); }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #f0f4f8; }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; white-space: nowrap; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .check-row input { width: auto; }
+  .dropzone {
+    margin-top: 10px;
+    border: 1.5px dashed #b6c4d6;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    background: #fafcff;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover { border-color: var(--accent); background: #eef9f6; color: var(--accent); }
+  .dropzone input[type="file"] { display: none; }
+  .dropzone .link { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi .val { font-size: 1.35rem; font-weight: 700; color: var(--text); }
+  .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  .log-box {
+    background: #0f172a;
+    color: #d1e3ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    padding: 12px;
+    border-radius: 8px;
+    height: 185px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .toolbar input[type="text"] { max-width: 240px; }
+  .toolbar select, .toolbar input[type="number"] { max-width: 140px; }
+  .table-wrap {
+    max-height: 410px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #edf1f7; text-align: left; }
+  th {
+    position: sticky;
+    top: 0;
+    background: #f3f6fa;
+    font-weight: 650;
+    color: #334155;
+    z-index: 1;
+  }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f0f9f6; }
+  tbody tr.selected { background: #dff4ee; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 650;
+  }
+  .badge.pos { background: #dbeafe; color: #1d4ed8; }
+  .badge.neg { background: #fee2e2; color: #b91c1c; }
+  .badge.score-hi { background: var(--green-bg); color: var(--green-fg); }
+  .badge.score-md { background: var(--amber-bg); color: var(--amber); }
+  .mirror-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    padding: 12px;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .mirror-meta {
+    width: 100%;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  details summary {
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-top: 6px;
+  }
+  .scan-summary {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f4f8f7;
+    border: 1px solid #d5e7e2;
+    font-size: 0.82rem;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Plant MS/MS Metabolomics App</h1>
+    <div class="sub">100% Local &amp; Private (127.0.0.1) &bull; Thermo .raw, Waters .raw/ (LockMass), &amp; .mzML</div>
+  </div>
+  <div class="pill-row" id="envPills">
+    <span class="pill">Checking environment...</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LEFT SIDEBAR: INPUTS & PARAMETERS -->
+  <div>
+    <div class="card">
+      <h2>1. Data &amp; Spectral Libraries</h2>
+
+      <label>Plant MS Samples Folder (.raw files, Waters .raw/ folders, or .mzML)</label>
+      <div class="input-row">
+        <input type="text" id="rawDir" value="data/raw" />
+        <button class="btn-sm" onclick="browseFolder('rawDir', 'Select folder with .raw or .mzML files')">Browse</button>
+      </div>
+      <div class="dropzone" id="dropRaw">
+        Drop <b>.mzML</b> or Thermo <b>.raw</b> files here, or
+        <span class="link" onclick="document.getElementById('fileRaw').click()">choose files</span>
+        <input type="file" id="fileRaw" multiple accept=".mzML,.mzml,.raw,.RAW" />
+        <div class="note">For Waters <code>.raw/</code> folders or large datasets, use <b>Browse</b> above.</div>
+      </div>
+
+      <label>Solvent Blanks Folder (optional)</label>
+      <div class="input-row">
+        <input type="text" id="blanksDir" value="data/blanks" />
+        <button class="btn-sm" onclick="browseFolder('blanksDir', 'Select solvent blanks folder')">Browse</button>
+      </div>
+
+      <label>Reference Spectral Libraries Folder (.mgf from GNPS2 and/or .msp from MassBank)</label>
+      <div class="input-row">
+        <input type="text" id="libraryPath" value="libraries" />
+        <button class="btn-sm" onclick="browseFolder('libraryPath', 'Select folder containing .mgf / .msp libraries')">Browse</button>
+      </div>
+      <div class="dropzone" id="dropLib">
+        Drop <b>.mgf</b> (GNPS2) or <b>.msp</b> (MassBank) library here, or
+        <span class="link" onclick="document.getElementById('fileLib').click()">choose library</span>
+        <input type="file" id="fileLib" multiple accept=".mgf,.MGF,.msp,.MSP" />
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button class="btn-sm" style="flex:1" onclick="scanWorkspace()">Preview / Scan Folders</button>
+      </div>
+      <div class="scan-summary" id="scanBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Analysis Settings</h2>
+
+      <div class="grid2">
+        <div>
+          <label>Polarity</label>
+          <select id="polarity">
+            <option value="both" selected>Both (ESI+ &amp; ESI−)</option>
+            <option value="positive">Positive (ESI+) only</option>
+            <option value="negative">Negative (ESI−) only</option>
+          </select>
+        </div>
+        <div>
+          <label>Scoring Metric</label>
+          <select id="metric">
+            <option value="modified_cosine" selected>Modified Cosine</option>
+            <option value="cosine_greedy">Cosine Greedy</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Min Cosine Score</label>
+          <input type="number" id="minCosine" value="0.70" step="0.05" min="0.1" max="1.0" />
+        </div>
+        <div>
+          <label>Min Matched Peaks</label>
+          <input type="number" id="minMatched" value="4" step="1" min="1" max="30" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>Precursor Tol. (ppm)</label>
+          <input type="number" id="precursorPpm" value="15" step="1" min="1" max="100" />
+        </div>
+        <div>
+          <label>Fragment Tol. (Da)</label>
+          <input type="number" id="fragmentDa" value="0.02" step="0.005" min="0.001" max="0.5" />
+        </div>
+      </div>
+
+      <div class="check-row">
+        <input type="checkbox" id="lockmassEnabled" checked />
+        <span>Strip Waters Leucine Enkephalin LockMass (556.2771+ / 554.2615−)</span>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="blankEnabled" checked />
+        <span>Subtract solvent blanks (5&times; fold-change filter)</span>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="skipConvert" />
+        <span>Skip .raw conversion (use existing .mzML files only)</span>
+      </div>
+
+      <details>
+        <summary>Optional Filters &amp; Batch Limit</summary>
+        <div class="grid2">
+          <div>
+            <label>Sample Filter (substring)</label>
+            <input type="text" id="sampleFilter" placeholder="e.g. ZAc1 or Curcuma" />
+          </div>
+          <div>
+            <label>Sample Limit (0 = all)</label>
+            <input type="number" id="sampleLimit" value="0" min="0" />
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="deduplicate" checked />
+          <span>Deduplicate repeated dd-MS2 scans</span>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="scanRecursive" checked />
+          <span>Scan subfolders recursively</span>
+        </div>
+      </details>
+
+      <div style="margin-top:16px; display:flex; gap:8px;">
+        <button class="primary" id="runBtn" style="flex:1; padding:11px;" onclick="startAnalysis()">
+          Run Metabolomics Pipeline
+        </button>
+      </div>
+      <div class="note">All processing stays strictly on your machine. No files leave your computer.</div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Scope, Supported Samples &amp; Limitations</summary>
+        <div style="margin-top:8px; font-size:0.8rem; color:var(--muted); line-height:1.5;">
+          <div style="font-weight:650; color:var(--text); margin-bottom:4px;">Supported Small-Molecule LC-ESI-MS/MS (DDA) Samples</div>
+          <ul style="margin:0 0 8px; padding-left:18px;">
+            <li><b>Plant &amp; natural products:</b> flavonoids, alkaloids, terpenoids, phenolics, saponins, organic acids, lipids, free amino acids.</li>
+            <li><b>Microbial / fungal &amp; food / TCM extracts:</b> secondary metabolites, polyketides, polyphenols, non-volatile phytochemicals.</li>
+            <li><b>Small-molecule biofluid &amp; environmental:</b> endogenous metabolites, drugs, pesticides, plasticizers (with matching GNPS2/MassBank libraries).</li>
+            <li><b>Mass range:</b> default m/z 50&ndash;1500 singly charged ESI adducts (configurable in <code>config.example.yaml</code>, e.g. up to m/z 2000).</li>
+          </ul>
+          <div style="font-weight:650; color:var(--text); margin-bottom:4px;">Limitations &amp; Out of Scope</div>
+          <ul style="margin:0; padding-left:18px;">
+            <li><b>Non-protein only:</b> Not for proteomics, multiply charged tryptic peptides, intact proteins, or oligonucleotides.</li>
+            <li><b>DDA only:</b> Supports Thermo dd-MS2 &amp; Waters FastDDA. Waters MS<sup>E</sup> / HDMS<sup>E</sup> or DIA runs need external deconvolution (e.g. MS-DIAL / RAMClustR) first.</li>
+            <li><b>LC-ESI-MS/MS only:</b> Not for GC-EI-MS or spatial MALDI-MSI pixel imaging (<code>.imzML</code>).</li>
+            <li><b>Putative IDs (MSI Level 2):</b> Cosine hits cannot separate many structural/stereoisomers without authentic standards &amp; RT; unmatched features export to <code>unknowns.mgf</code> for SIRIUS/MetFrag.</li>
+            <li><b>MS2-triggered &amp; semi-quantitative:</b> Reports MS2-triggered features rather than full MS1 EIC peak-area integration.</li>
+            <li><b>Vendor formats:</b> Direct conversion covers Thermo <code>.raw</code> &amp; Waters <code>.raw/</code>; convert Agilent <code>.d</code>, Bruker <code>.d</code>, and SCIEX <code>.wiff</code> to <code>.mzML</code> first via ProteoWizard <code>msconvert</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- RIGHT MAIN PANEL: STATUS, MIRROR PLOT, RESULTS TABLE -->
+  <div>
+    <div class="card">
+      <h2>
+        <span>Run Status &amp; Live Log</span>
+        <span id="statusBadge" class="badge" style="background:#edf2f7;color:#475569;">Idle</span>
+      </h2>
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi"><div class="val" id="kSamples">—</div><div class="lbl">Samples</div></div>
+        <div class="kpi"><div class="val" id="kFeatures">—</div><div class="lbl">MS2 Features</div></div>
+        <div class="kpi"><div class="val" id="kIdentified">—</div><div class="lbl">Identified</div></div>
+        <div class="kpi"><div class="val" id="kUnknowns">—</div><div class="lbl">Unknowns</div></div>
+        <div class="kpi"><div class="val" id="kLockmass">—</div><div class="lbl">LockMass Cut</div></div>
+        <div class="kpi"><div class="val" id="kBlanks">—</div><div class="lbl">Blank Cut</div></div>
+      </div>
+      <div class="log-box" id="logBox">Ready. Select your .raw / .mzML folder and spectral library (.mgf or .msp), then click "Run Metabolomics Pipeline".</div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Interactive MS2 Mirror Plot</span>
+        <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">Query (Blue ↑) vs. Reference Library (Red ↓)</span>
+      </h2>
+      <div class="mirror-box" id="mirrorBox">
+        <div style="color:var(--muted); font-size:0.88rem;">Click any compound match in the table below to inspect its head-to-tail MS2 mirror plot.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Compound Identifications</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="exportBar">
+          <button class="btn-sm" onclick="downloadFile('identifications')">CSV: Identifications</button>
+          <button class="btn-sm" onclick="downloadFile('features')">CSV: All Features</button>
+          <button class="btn-sm" onclick="downloadFile('unknowns')">MGF: Unknowns</button>
+          <button class="btn-sm" onclick="downloadFile('manifest')">CSV: Manifest</button>
+        </div>
+      </h2>
+      <div class="toolbar">
+        <input type="text" id="searchHits" placeholder="Search compound, species, sample, formula..." oninput="renderTable()" />
+        <select id="filterPol" onchange="renderTable()">
+          <option value="all">All Polarities</option>
+          <option value="positive">Positive (ESI+)</option>
+          <option value="negative">Negative (ESI−)</option>
+        </select>
+        <label style="margin:0;display:flex;align-items:center;gap:5px;font-size:0.8rem;">
+          <input type="checkbox" id="topRankOnly" checked onchange="renderTable()" /> Top hit per feature
+        </label>
+        <span id="tableCount" style="margin-left:auto;font-size:0.8rem;color:var(--muted);"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Compound</th>
+              <th>Cosine</th>
+              <th>Peaks</th>
+              <th>Pol</th>
+              <th>m/z (ppm)</th>
+              <th>RT (min)</th>
+              <th>Sample / Species</th>
+              <th>Library</th>
+            </tr>
+          </thead>
+          <tbody id="hitsBody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No results yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer style="text-align:center; padding: 0 20px 28px; font-size:0.78rem; color:var(--muted);">
+  Created by <b>Shih-Yi Winnie Hsiung</b> &bull; Copyright &copy; 2026 Shih-Yi Winnie Hsiung &bull; MIT License
+</footer>
+
+<script>
+let pollTimer = null;
+let allHits = [];
+let selectedKey = null;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function fetchStatus() {
+  const res = await fetch('/api/status');
+  const data = await res.json();
+  renderEnvPills(data.environment, data.version);
+  updateRunUI(data);
+  if (data.status === 'running' && !pollTimer) {
+    pollTimer = setInterval(pollProgress, 1000);
+  } else if (data.status === 'done' && data.summary) {
+    await loadResults();
+  }
+}
+
+function renderEnvPills(env, ver) {
+  const el = document.getElementById('envPills');
+  const pills = [];
+  pills.push(`<span class="pill">v${esc(ver)} &bull; Python ${esc(env.python_version)}</span>`);
+  pills.push(env.has_matchms
+    ? `<span class="pill ok">matchms ready</span>`
+    : `<span class="pill">built-in cosine engine</span>`);
+  const convOk = env.thermorawfileparser || env.msconvert || env.docker_running;
+  pills.push(convOk
+    ? `<span class="pill ok">.raw converter ready</span>`
+    : `<span class="pill warn">.mzML ready (start Docker / msconvert for .raw)</span>`);
+  el.innerHTML = pills.join('');
+}
+
+function updateRunUI(data) {
+  const badge = document.getElementById('statusBadge');
+  const runBtn = document.getElementById('runBtn');
+  const logBox = document.getElementById('logBox');
+
+  if (data.logs && data.logs.length) {
+    logBox.textContent = data.logs.join('\n');
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  if (data.status === 'running') {
+    badge.textContent = `Running (${data.elapsed_sec ?? 0}s)...`;
+    badge.style.background = '#dbeafe';
+    badge.style.color = '#1d4ed8';
+    runBtn.disabled = true;
+  } else if (data.status === 'done') {
+    badge.textContent = `Completed (${data.elapsed_sec ?? 0}s)`;
+    badge.style.background = '#dafbe1';
+    badge.style.color = '#116329';
+    runBtn.disabled = false;
+  } else if (data.status === 'error') {
+    badge.textContent = 'Error';
+    badge.style.background = '#fee2e2';
+    badge.style.color = '#b91c1c';
+    runBtn.disabled = false;
+  } else {
+    badge.textContent = 'Idle';
+    runBtn.disabled = false;
+  }
+
+  if (data.summary) {
+    const s = data.summary;
+    document.getElementById('kSamples').textContent = `${s.samples_processed} / ${s.samples_discovered}`;
+    document.getElementById('kFeatures').textContent = (s.features_total ?? 0).toLocaleString();
+    document.getElementById('kIdentified').textContent = (s.identified_features ?? 0).toLocaleString();
+    document.getElementById('kUnknowns').textContent = (s.unknown_features ?? 0).toLocaleString();
+    document.getElementById('kLockmass').textContent = (s.lockmass_stripped ?? 0).toLocaleString();
+    document.getElementById('kBlanks').textContent = (s.blank_removed ?? 0).toLocaleString();
+  }
+}
+
+function gatherPayload() {
+  return {
+    raw_dir: document.getElementById('rawDir').value,
+    blanks_dir: document.getElementById('blanksDir').value,
+    library_path: document.getElementById('libraryPath').value,
+    polarity: document.getElementById('polarity').value,
+    metric: document.getElementById('metric').value,
+    min_cosine_score: parseFloat(document.getElementById('minCosine').value),
+    min_matched_peaks: parseInt(document.getElementById('minMatched').value, 10),
+    precursor_ppm: parseFloat(document.getElementById('precursorPpm').value),
+    fragment_da: parseFloat(document.getElementById('fragmentDa').value),
+    lockmass_enabled: document.getElementById('lockmassEnabled').checked,
+    blank_enabled: document.getElementById('blankEnabled').checked,
+    skip_convert: document.getElementById('skipConvert').checked,
+    sample_filter: document.getElementById('sampleFilter').value,
+    limit: parseInt(document.getElementById('sampleLimit').value || '0', 10),
+    deduplicate: document.getElementById('deduplicate').checked,
+    scan_recursive: document.getElementById('scanRecursive').checked,
+  };
+}
+
+async function browseFolder(inputId, prompt) {
+  const res = await fetch('/api/browse', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt }),
+  });
+  const data = await res.json();
+  if (data.path) {
+    document.getElementById(inputId).value = data.path;
+    scanWorkspace();
+  }
+}
+
+async function scanWorkspace() {
+  const box = document.getElementById('scanBox');
+  box.style.display = 'block';
+  box.textContent = 'Scanning folders...';
+  const res = await fetch('/api/scan', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(gatherPayload()),
+  });
+  const d = await res.json();
+  if (d.error) {
+    box.innerHTML = `<span style="color:var(--red)">${esc(d.error)}</span>`;
+    return;
+  }
+  const vendorTxt = Object.entries(d.vendors || {}).map(([k, v]) => `${k}: ${v}`).join(', ') || 'none';
+  const libTxt = (d.libraries || []).map(l => `${l.name} (${l.size_mb} MB)`).join(', ') || 'none found yet';
+  box.innerHTML =
+    `<b>Samples:</b> ${d.samples_total} (${esc(vendorTxt)}) &bull; <b>Ready .mzML:</b> ${d.samples_with_mzml}<br>` +
+    `<b>Blanks:</b> ${d.blanks_total}<br>` +
+    `<b>Libraries:</b> ${esc(libTxt)}`;
+}
+
+async function startAnalysis() {
+  const res = await fetch('/api/run', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(gatherPayload()),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    alert(data.error || 'Failed to start run.');
+    return;
+  }
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollProgress, 800);
+  pollProgress();
+}
+
+async function pollProgress() {
+  const res = await fetch('/api/status');
+  const data = await res.json();
+  updateRunUI(data);
+  if (data.status !== 'running') {
+    clearInterval(pollTimer);
+    pollTimer = null;
+    if (data.status === 'done') {
+      await loadResults();
+    }
+  }
+}
+
+async function loadResults() {
+  const res = await fetch('/api/results');
+  const data = await res.json();
+  if (!data.ready) return;
+  allHits = data.hits || [];
+  renderTable();
+  if (allHits.length > 0 && !selectedKey) {
+    selectHit(allHits[0]);
+  }
+}
+
+function renderTable() {
+  const q = (document.getElementById('searchHits').value || '').toLowerCase().trim();
+  const pol = document.getElementById('filterPol').value;
+  const topOnly = document.getElementById('topRankOnly').checked;
+
+  const filtered = allHits.filter(h => {
+    if (topOnly && h.rank !== 1) return false;
+    if (pol !== 'all' && h.polarity !== pol) return false;
+    if (q) {
+      const hay = `${h.compound_name} ${h.sample_id} ${h.species} ${h.family} ${h.formula} ${h.library_source}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('tableCount').textContent = `Showing ${filtered.length} hit(s)`;
+  const tbody = document.getElementById('hitsBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No matching identifications.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.slice(0, 500).map((h, idx) => {
+    const key = `${h.feature_id}||${h.library_id}`;
+    const sel = key === selectedKey ? 'selected' : '';
+    const scCls = h.cosine_score >= 0.85 ? 'score-hi' : 'score-md';
+    const polCls = h.polarity === 'negative' ? 'neg' : 'pos';
+    const polTxt = h.polarity === 'negative' ? 'ESI−' : 'ESI+';
+    const ppm = h.precursor_ppm_error >= 0 ? `+${h.precursor_ppm_error}` : `${h.precursor_ppm_error}`;
+    return `<tr class="${sel}" onclick='selectHitByIdx(${idx})' data-key="${esc(key)}">
+      <td><b>${esc(h.compound_name)}</b>${h.formula ? `<div style="font-size:0.75rem;color:var(--muted)">${esc(h.formula)} ${esc(h.adduct)}</div>` : ''}</td>
+      <td><span class="badge ${scCls}">${h.cosine_score.toFixed(3)}</span></td>
+      <td>${h.matched_peaks}</td>
+      <td><span class="badge ${polCls}">${polTxt}</span></td>
+      <td>${h.query_precursor_mz.toFixed(4)}<div style="font-size:0.74rem;color:var(--muted)">${ppm} ppm</div></td>
+      <td>${h.rt_min.toFixed(2)}</td>
+      <td>${esc(h.species || h.sample_id)}<div style="font-size:0.74rem;color:var(--muted)">${esc(h.sample_id)}</div></td>
+      <td style="font-size:0.76rem;color:var(--muted)">${esc(h.library_source || h.library_id)}</td>
+    </tr>`;
+  }).join('');
+  window._visibleHits = filtered.slice(0, 500);
+}
+
+function selectHitByIdx(idx) {
+  if (window._visibleHits && window._visibleHits[idx]) {
+    selectHit(window._visibleHits[idx]);
+  }
+}
+
+async function selectHit(hit) {
+  selectedKey = `${hit.feature_id}||${hit.library_id}`;
+  renderTable();
+  const box = document.getElementById('mirrorBox');
+  box.innerHTML = '<div style="color:var(--muted);">Loading mirror plot...</div>';
+  const url = `/api/mirror?feature_id=${encodeURIComponent(hit.feature_id)}&library_id=${encodeURIComponent(hit.library_id)}`;
+  const res = await fetch(url);
+  const d = await res.json();
+  if (d.error) {
+    box.innerHTML = `<div style="color:var(--red)">${esc(d.error)}</div>`;
+    return;
+  }
+  renderMirrorSVG(d, hit);
+}
+
+function renderMirrorSVG(d, hit) {
+  const qPeaks = d.query_peaks || [];
+  const lPeaks = d.library_peaks || [];
+  const mQ = new Set(d.matched_query_indices || []);
+  const mL = new Set(d.matched_library_indices || []);
+
+  const allMz = [...qPeaks.map(p => p[0]), ...lPeaks.map(p => p[0])];
+  const lo = Math.max(0, Math.min(...allMz) - 10);
+  const hi = Math.max(...allMz) + 10;
+  const span = Math.max(1, hi - lo);
+
+  const W = 820, H = 310, ml = 54, mr = 20, mt = 18, mb = 34;
+  const pw = W - ml - mr, ph = H - mt - mb, mid = mt + ph / 2;
+  const sx = m => ml + ((m - lo) / span) * pw;
+
+  const lines = [];
+  lines.push(`<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="#fcfdff" stroke="#dbe3ee"/>`);
+  lines.push(`<line x1="${ml}" y1="${mid}" x2="${ml+pw}" y2="${mid}" stroke="#334155" stroke-width="1"/>`);
+
+  // Axis ticks
+  for (let i = 0; i <= 5; i++) {
+    const mzVal = lo + (span * i) / 5;
+    const x = sx(mzVal);
+    lines.push(`<line x1="${x.toFixed(1)}" y1="${mt+ph}" x2="${x.toFixed(1)}" y2="${mt+ph+5}" stroke="#94a3b8"/>`);
+    lines.push(`<text x="${x.toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#64748b">${mzVal.toFixed(0)}</text>`);
+  }
+  lines.push(`<text x="16" y="${mt+ph*0.25}" font-size="10" fill="#1d6fa5" text-anchor="middle" transform="rotate(-90 16 ${mt+ph*0.25})">Query ↑</text>`);
+  lines.push(`<text x="16" y="${mt+ph*0.75}" font-size="10" fill="#c92a2a" text-anchor="middle" transform="rotate(-90 16 ${mt+ph*0.75})">Library ↓</text>`);
+
+  // Query peaks (up)
+  const topLabels = [];
+  qPeaks.forEach(([mz, inten], i) => {
+    const x = sx(mz);
+    const y = mid - inten * (ph * 0.44);
+    const matched = mQ.has(i);
+    const col = matched ? '#1f6feb' : '#a5c8f0';
+    const sw = matched ? 2.1 : 1.2;
+    lines.push(`<line x1="${x.toFixed(1)}" y1="${mid}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${sw}"><title>Query m/z ${mz.toFixed(4)} (${(inten*100).toFixed(1)}%)</title></line>`);
+    if (matched && inten >= 0.25) topLabels.push({ x, y: y - 4, text: mz.toFixed(2) });
+  });
+
+  // Library peaks (down)
+  lPeaks.forEach(([mz, inten], i) => {
+    const x = sx(mz);
+    const y = mid + inten * (ph * 0.44);
+    const matched = mL.has(i);
+    const col = matched ? '#cf222e' : '#f4b4b0';
+    const sw = matched ? 2.1 : 1.2;
+    lines.push(`<line x1="${x.toFixed(1)}" y1="${mid}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="${sw}"><title>Library m/z ${mz.toFixed(4)} (${(inten*100).toFixed(1)}%)</title></line>`);
+  });
+
+  // Non-overlapping labels for top matched peaks
+  topLabels.sort((a, b) => a.x - b.x);
+  let lastX = -999;
+  for (const lbl of topLabels) {
+    if (lbl.x - lastX >= 38) {
+      lines.push(`<text x="${lbl.x.toFixed(1)}" y="${Math.max(mt+10, lbl.y).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="#1e3a8a">${lbl.text}</text>`);
+      lastX = lbl.x;
+    }
+  }
+
+  const box = document.getElementById('mirrorBox');
+  box.innerHTML = `
+    <div class="mirror-meta">
+      <div><b>${esc(d.compound_name)}</b> ${d.formula ? `(${esc(d.formula)})` : ''} &mdash; Cosine <b>${hit.cosine_score.toFixed(3)}</b> (${hit.matched_peaks} peaks)</div>
+      <div>Query m/z <b>${d.query_precursor_mz.toFixed(4)}</b> &bull; RT ${d.rt_min.toFixed(2)} min &bull; ${esc(d.sample_id)}</div>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:860px;height:auto;">${lines.join('')}</svg>
+  `;
+}
+
+function downloadFile(key) {
+  window.location.href = `/api/download?file=${encodeURIComponent(key)}`;
+}
+
+// Drag-and-drop uploads
+function setupDropzone(zoneId, inputId, target) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+
+  const handleFiles = async (files) => {
+    for (const f of files) {
+      zone.style.opacity = '0.7';
+      const url = `/api/upload?target=${encodeURIComponent(target)}&filename=${encodeURIComponent(f.name)}`;
+      const res = await fetch(url, { method: 'POST', body: f });
+      const data = await res.json();
+      zone.style.opacity = '1';
+      if (!res.ok) {
+        alert(`Upload failed (${f.name}): ${data.error}`);
+      }
+    }
+    scanWorkspace();
+  };
+
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+  });
+  input.addEventListener('change', () => {
+    if (input.files.length) handleFiles(input.files);
+    input.value = '';
+  });
+}
+
+setupDropzone('dropRaw', 'fileRaw', 'raw');
+setupDropzone('dropLib', 'fileLib', 'libraries');
+fetchStatus();
+scanWorkspace();
+</script>
+</body>
+</html>
