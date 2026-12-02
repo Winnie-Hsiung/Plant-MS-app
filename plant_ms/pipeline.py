@@ -1886,6 +1886,7 @@ def execute_pipeline(
     skip_convert: bool = False,
     manifest_only: bool = False,
     emit: Optional[Callable[[str], None]] = None,
+    progress_cb: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> PipelineResult:
     cfg = _deep_merge(DEFAULT_CONFIG, cfg)
     paths_cfg = cfg["paths"]
@@ -1969,36 +1970,61 @@ def execute_pipeline(
         samples = samples[:limit]
         log(f"Limiting run to first {len(samples)} sample(s).")
 
+    def _report_progress(stage: str, done: int, total: int, label: str = "") -> str:
+        pct = round((done / total * 100.0), 1) if total > 0 else 100.0
+        left = max(0, total - done)
+        if progress_cb:
+            progress_cb(
+                {
+                    "stage": stage,
+                    "done": done,
+                    "total": total,
+                    "remaining": left,
+                    "percent": pct,
+                    "label": label,
+                }
+            )
+        return f"[{stage} {done}/{total} | {pct:5.1f}% complete | {left} left]"
+
     if not skip_convert:
         docker_ok = _docker_available()
-        for b in blanks:
+        for idx, b in enumerate(blanks, start=1):
             convert_to_mzml(b, mzml_dir / "blanks", conv_cfg, docker_ok=docker_ok, emit=emit)
-        for s in samples:
-            convert_to_mzml(s, mzml_dir, conv_cfg, docker_ok=docker_ok, emit=emit)
+            tag = _report_progress("Convert Blanks", idx, len(blanks), b.sample_id)
+            log(f"{tag} Blank {b.sample_id}")
+
+        total_conv = len(samples)
+        for idx, s in enumerate(samples, start=1):
+            had_mzml = bool(s.mzml_path and s.mzml_path.is_file())
+            out_mzml = convert_to_mzml(s, mzml_dir, conv_cfg, docker_ok=docker_ok, emit=emit)
+            status_txt = "reused existing .mzML" if had_mzml else ("converted OK" if out_mzml else "failed/skipped")
+            tag = _report_progress("Convert", idx, total_conv, s.sample_id)
+            log(f"{tag} {s.sample_id} ({status_txt})")
     else:
         log("Skipping .raw conversion; using existing .mzML files only.")
 
     write_manifest(all_samples + blanks, manifest_path)
 
     blank_spectra: List[MS2Spectrum] = []
-    for b in blanks:
-        if b.mzml_path and b.mzml_path.is_file():
-            b_specs, b_stats = parse_mzml_ms2(b, cfg, emit=emit)
-            b_specs = deduplicate_ms2(b_specs, prep_cfg)
-            blank_spectra.extend(b_specs)
-            log(
-                f"Blank {b.sample_id}: {len(b_specs)} MS2 kept "
-                f"({b_stats['lockmass_stripped']} LockMass stripped)"
-            )
+    ready_blanks = [b for b in blanks if b.mzml_path and b.mzml_path.is_file()]
+    for idx, b in enumerate(ready_blanks, start=1):
+        b_specs, b_stats = parse_mzml_ms2(b, cfg, emit=emit)
+        b_specs = deduplicate_ms2(b_specs, prep_cfg)
+        blank_spectra.extend(b_specs)
+        tag = _report_progress("Blanks", idx, len(ready_blanks), b.sample_id)
+        log(
+            f"{tag} Blank {b.sample_id}: {len(b_specs)} MS2 kept "
+            f"({b_stats['lockmass_stripped']} LockMass stripped)"
+        )
 
     all_features: List[MS2Spectrum] = []
     processed_count = 0
     total_lockmass = 0
     total_blank_removed = 0
 
-    for s in samples:
-        if not s.mzml_path or not s.mzml_path.is_file():
-            continue
+    ready_samples = [s for s in samples if s.mzml_path and s.mzml_path.is_file()]
+    total_ready = len(ready_samples)
+    for idx, s in enumerate(ready_samples, start=1):
         processed_count += 1
         specs, stats = parse_mzml_ms2(s, cfg, emit=emit)
         total_lockmass += stats["lockmass_stripped"]
@@ -2006,12 +2032,15 @@ def execute_pipeline(
         specs, n_blank_rm = apply_blank_subtraction(specs, blank_spectra, blank_cfg)
         total_blank_removed += n_blank_rm
         all_features.extend(specs)
+        tag = _report_progress("Process", idx, total_ready, s.sample_id)
         log(
-            f"Sample {s.sample_id} ({s.species or s.vendor}): "
+            f"{tag} Sample {s.sample_id} ({s.species or s.vendor}): "
             f"MS1={stats['ms1_scans']}, MS2={stats['ms2_total']}, "
             f"LockMass_stripped={stats['lockmass_stripped']}, "
             f"Blank_removed={n_blank_rm}, Features_kept={len(specs)}"
         )
+
+    _report_progress("Library Match", 0, 1, "Matching MS2 spectra...")
 
     library, loaded_lib_files = load_reference_libraries(ref_lib_path, prep_cfg, emit=emit)
     if not library:

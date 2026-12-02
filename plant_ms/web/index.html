@@ -430,6 +430,15 @@
         <div class="kpi"><div class="val" id="kLockmass">—</div><div class="lbl">LockMass Cut</div></div>
         <div class="kpi"><div class="val" id="kBlanks">—</div><div class="lbl">Blank Cut</div></div>
       </div>
+      <div id="progressWrap" style="display:none; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted); margin-bottom:4px;">
+          <span id="progressText">Starting...</span>
+          <span id="progressPct" style="font-weight:700; color:var(--accent);">0.0%</span>
+        </div>
+        <div style="height:8px; background:#e6edf5; border-radius:999px; overflow:hidden;">
+          <div id="progressBar" style="height:100%; width:0%; background:var(--accent); transition:width 0.3s ease;"></div>
+        </div>
+      </div>
       <div class="log-box" id="logBox">Ready. Select your .raw / .mzML folder and spectral library (.mgf or .msp), then click "Run Metabolomics Pipeline".</div>
     </div>
 
@@ -535,6 +544,19 @@ function updateRunUI(data) {
   if (data.logs && data.logs.length) {
     logBox.textContent = data.logs.join('\n');
     logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  const pWrap = document.getElementById('progressWrap');
+  if (data.progress && (data.status === 'running' || data.status === 'done')) {
+    const p = data.progress;
+    pWrap.style.display = 'block';
+    const pct = Math.max(0, Math.min(100, Number(p.percent || 0)));
+    document.getElementById('progressBar').style.width = `${pct}%`;
+    document.getElementById('progressPct').textContent = `${pct.toFixed(1)}%`;
+    const countTxt = p.total > 0 ? `${p.done}/${p.total} processed (${p.remaining} left)` : (p.label || '');
+    document.getElementById('progressText').textContent = `${p.stage}: ${countTxt}`;
+  } else {
+    pWrap.style.display = 'none';
   }
 
   if (data.status === 'running') {

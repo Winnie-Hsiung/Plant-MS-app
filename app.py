@@ -63,8 +63,13 @@ class AppState:
         self.logs: List[str] = []
         self.started_at: Optional[float] = None
         self.finished_at: Optional[float] = None
+        self.progress: Optional[Dict[str, Any]] = None
         self.result: Optional[PipelineResult] = None
         self.env_cache: Dict[str, Any] = detect_environment()
+
+    def set_progress(self, info: Dict[str, Any]) -> None:
+        with self.lock:
+            self.progress = dict(info)
 
     def append_log(self, message: str) -> None:
         ts = time.strftime("%H:%M:%S")
@@ -80,6 +85,7 @@ class AppState:
             self.status = "running"
             self.error = None
             self.logs = []
+            self.progress = {"stage": "Starting", "done": 0, "total": 0, "remaining": 0, "percent": 0.0, "label": ""}
             self.started_at = time.time()
             self.finished_at = None
 
@@ -104,9 +110,18 @@ class AppState:
                 skip_convert=skip_convert,
                 manifest_only=manifest_only,
                 emit=self.append_log,
+                progress_cb=self.set_progress,
             )
             with self.lock:
                 self.result = res
+                self.progress = {
+                    "stage": "Done",
+                    "done": res.summary.get("samples_processed", 0),
+                    "total": res.summary.get("samples_processed", 0),
+                    "remaining": 0,
+                    "percent": 100.0,
+                    "label": "Complete",
+                }
                 self.status = "done"
                 self.finished_at = time.time()
         except Exception as exc:
@@ -297,6 +312,7 @@ class LocalAppHandler(BaseHTTPRequestHandler):
                     "status": STATE.status,
                     "error": STATE.error,
                     "elapsed_sec": elapsed,
+                    "progress": STATE.progress,
                     "logs": list(STATE.logs),
                     "summary": summary,
                     "defaults": {
