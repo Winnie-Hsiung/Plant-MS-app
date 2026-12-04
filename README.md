@@ -4,6 +4,16 @@ A **100% local, privacy-first desktop web app & CLI pipeline** for LC-MS/MS meta
 
 ---
 
+## Screenshots
+
+### Local Web Interface & Interactive MS2 Mirror Plots
+![Plant MS/MS Metabolomics App User Interface](docs/ui-user-interface.png)
+
+### Built-In Scope & Sample Limitations Guide
+![Scope and Sample Limitations](docs/ui-sample-limitations.png)
+
+---
+
 ## Key Features
 
 - **User-Only / 100% Local**: Binds strictly to `127.0.0.1` (loopback). All `.raw`, `.mzML`, spectral libraries, and results stay on your computer.
