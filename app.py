@@ -411,6 +411,21 @@ class LocalAppHandler(BaseHTTPRequestHandler):
             )
             return
 
+        if path == "/api/report":
+            with STATE.lock:
+                res = STATE.result
+            report_path = Path(res.output_files["report"]) if (res and "report" in res.output_files) else (REPO_ROOT / "results" / "report" / "identification_report.html")
+            if not report_path.is_file():
+                self._send_json({"error": "HTML report not generated yet. Run the pipeline first."}, HTTPStatus.NOT_FOUND)
+                return
+            data = report_path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
         if path == "/api/download":
             key = (qs.get("file") or [""])[0]
             with STATE.lock:

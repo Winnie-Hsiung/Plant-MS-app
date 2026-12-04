@@ -2084,12 +2084,33 @@ def execute_pipeline(
         max_plots=int(match_cfg.get("max_mirror_plots", 50)),
     )
 
+    report_html_path: Optional[Path] = None
+    if all_features:
+        try:
+            from plant_ms.report import generate_report
+
+            _report_progress("Report", 0, 1, "Generating HTML report & figures...")
+            report_html_path = generate_report(results_dir)
+            log(f"Generated interactive HTML report: {report_html_path}")
+        except Exception as exc:
+            log(f"[WARN] Skipped HTML report generation: {exc}")
+
     log(
         f"Done! Processed {processed_count} sample(s) -> {len(all_features):,} features "
         f"({len(top_hit_by_feature):,} identified, {len(unknowns):,} unknowns, "
         f"{total_lockmass} LockMass stripped, {total_blank_removed} blank-subtracted, "
         f"{rendered} mirror plot(s))."
     )
+
+    output_files = {
+        "manifest": str(manifest_path),
+        "features": str(features_csv),
+        "identifications": str(ids_csv),
+        "unknowns": str(unknowns_mgf),
+        "mirror_plots": str(plots_dir),
+    }
+    if report_html_path and report_html_path.is_file():
+        output_files["report"] = str(report_html_path)
 
     return PipelineResult(
         summary={
@@ -2113,13 +2134,7 @@ def execute_pipeline(
         features=all_features,
         query_by_id=query_by_id,
         lib_by_id=lib_by_id,
-        output_files={
-            "manifest": str(manifest_path),
-            "features": str(features_csv),
-            "identifications": str(ids_csv),
-            "unknowns": str(unknowns_mgf),
-            "mirror_plots": str(plots_dir),
-        },
+        output_files=output_files,
     )
 
 

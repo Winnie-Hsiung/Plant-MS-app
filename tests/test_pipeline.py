@@ -162,6 +162,21 @@ Num Peaks: 5
             self.assertGreater(res.hits[0].cosine_score, 0.99)
             self.assertTrue(Path(res.output_files["identifications"]).is_file())
             self.assertTrue(Path(res.output_files["unknowns"]).is_file())
+            self.assertTrue(Path(res.output_files["report"]).is_file())
+            self.assertIn("Quercetin", Path(res.output_files["report"]).read_text(encoding="utf-8"))
+
+    def test_report_classifier_handles_unseen_names(self):
+        from plant_ms import report
+
+        cname, origin, cclass = report.classify_compound("CYTIDINE - 50.0 eV M+H")
+        self.assertEqual(cname, "Cytidine")
+        self.assertEqual(origin, "Plant Primary Metabolite")
+        self.assertEqual(cclass, "Carbohydrates & Nucleobases")
+
+        cname2, origin2, cclass2 = report.classify_compound("Novel Unknown Natural Product X 2M-H")
+        self.assertEqual(cname2, "Novel Unknown Natural Product X")
+        self.assertIn(origin2, ("Plant Secondary Metabolite", "Ambiguous / Artifact"))
+        self.assertTrue(bool(cclass2))
 
     def test_local_http_handler_endpoints(self):
         class FakeSocket:

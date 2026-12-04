@@ -23,6 +23,7 @@ full = [
 [project.scripts]
 plant-ms-app = "app:main"
 plant-ms-cli = "plant_ms.pipeline:main"
+plant-ms-report = "plant_ms.report:main"
 
 [tool.setuptools.packages.find]
 include = ["plant_ms*"]

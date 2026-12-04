@@ -29,6 +29,7 @@ A **100% local, privacy-first desktop web app & CLI pipeline** for LC-MS/MS meta
   - Live progress logs & KPI summary cards
   - Searchable, filterable compound identifications table
   - **Interactive head-to-tail MS2 mirror plots** right inside the app
+  - **Auto-generated standalone HTML Report & 7 Publication Figures**: Streams large cohorts safely, auto-classifies compounds into chemical classes & biological vs. contaminant origin, and exports `results/report/identification_report.html` + curated CSVs
   - One-click export of `identifications.csv`, `all_ms2_features.csv`, `sample_manifest.csv`, and `unknowns.mgf` (ready for SIRIUS / GNPS / MetFrag)
 
 ---
@@ -110,6 +111,7 @@ plant-ms-app/
 ├── requirements.txt        # Optional matchms / matplotlib / pyyaml dependencies
 ├── plant_ms/
 │   ├── pipeline.py         # Core LC-MS/MS engine (Waters + Thermo + .mzML + .mgf/.msp)
+│   ├── report.py           # Dynamic 7-figure & standalone interactive HTML report generator
 │   └── web/index.html      # Single-page local UI with interactive mirror plots
 ├── tests/
 │   └── test_pipeline.py    # Unit & API tests
