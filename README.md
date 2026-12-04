@@ -33,16 +33,6 @@ A **100% local, privacy-first desktop web app & CLI pipeline** for LC-MS/MS meta
 
 ---
 
-<img width="1671" height="1240" alt="UI_User interface" src="https://github.com/user-attachments/assets/2ac5043b-6290-4eff-b769-7a9a4b9e5a40" />
-User interface
-
----
-
-<img width="1681" height="1233" alt="UI_Sample limitations" src="https://github.com/user-attachments/assets/2907219b-bd6f-42c2-8471-5b3c69b5d670" />
-Sample limitations
-
----
-
 ## Quick Start
 
 ### 1. Download / Clone
