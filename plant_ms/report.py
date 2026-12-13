@@ -1073,7 +1073,7 @@ def generate_report(results_dir: Path, report_dir: Optional[Path] = None) -> Pat
   </section>
   <section><h2>7. Sample Cohort Overview</h2><div class="fig-wrap"><img src="{_img_to_data_uri(fig7)}" alt="Figure 7" /></div></section>
 </main>
-<footer>Plant MS/MS Metabolomics App &bull; Created by Shih-Yi Winnie Hsiung &bull; Putative MSI Level 2 annotations</footer>
+<footer>Plant MS/MS Metabolomics App &bull; Created by Shih-Yi Winnie Hsiung &bull; Origin of testing data: Taipei Medical University, Taiwan &bull; Putative MSI Level 2 annotations</footer>
 <script>
 const DATA = {table_json};
 const badgeMap = {{"Plant Secondary Metabolite":["b-sec","Plant Secondary"],"Plant Primary Metabolite":["b-pri","Plant Primary"],"Contaminant / Background":["b-con","Contaminant"],"Ambiguous / Artifact":["b-amb","Ambiguous"]}};
