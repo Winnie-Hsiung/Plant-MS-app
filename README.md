@@ -1,5 +1,7 @@
 # Plant MS/MS Metabolomics App
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25276136.svg)](https://doi.org/10.5281/zenodo.25276136)
+
 A **100% local, privacy-first desktop web app & CLI pipeline** for LC-MS/MS metabolomics annotation. Researchers can clone or download this app and analyze their own **Thermo `.raw`**, **Waters `.raw/`**, or **`.mzML`** files completely on their own machine — no data is ever uploaded to any cloud server.
 
 ---
