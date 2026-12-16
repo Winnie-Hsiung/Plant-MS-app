@@ -1,1 +1,15 @@
-
+{
+  "title": "Plant MS/MS Metabolomics App: Privacy-First Local LC-MS/MS Annotation Suite",
+  "upload_type": "software",
+  "description": "Local, privacy-first desktop web application and CLI pipeline for LC-MS/MS metabolomics annotation without cloud uploads. Supports Thermo .raw, Waters .raw/ (with LockMass stripping), and .mzML inputs; GNPS2 .mgf and MassBank/MoNA .msp spectral library matching with ESI+/ESI- polarity filtering; solvent blank subtraction and feature deduplication; interactive head-to-tail MS2 mirror plots; and standalone HTML, CSV, and unknowns.mgf report exports.",
+  "creators": [
+    {
+      "name": "Hsiung, Shih-Yi",
+      "affiliation": "Glycan and Life Systems Integration Center (GaLSIC), Soka University, Tokyo, Japan",
+      "orcid": "0000-0003-0363-5987"
+    }
+  ],
+  "keywords": ["LC-MS/MS", "metabolomics", "plant metabolomics", "mass spectrometry", "GNPS2", "MassBank", "MoNA", "spectral matching"],
+  "license": "MIT",
+  "access_right": "open"
+}
